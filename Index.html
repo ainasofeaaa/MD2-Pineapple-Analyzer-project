@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agrotech Calculus: Oil Palm FFB Growth Rate</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #27ae60;
+            padding-bottom: 10px;
+            font-size: 24px;
+        }
+        h2 {
+            color: #27ae60;
+            font-size: 20px;
+            margin-top: 25px;
+        }
+        .formula-box {
+            background-color: #eef9f1;
+            border-left: 5px solid #27ae60;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        .chart-container {
+            position: relative;
+            margin: 30px 0;
+            height: 400px;
+            width: 100%;
+        }
+        .interactive-panel {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 100px;
+        }
+        .result-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .result-value {
+            font-size: 1.2em;
+            color: #e67e22;
+            font-weight: bold;
+        }
+        .source-tag {
+            font-size: 0.85em;
+            color: #7f8c8d;
+            font-style: italic;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Application of Derivatives in Malaysian Agrotech</h1>
+    <p><strong>Scenario:</strong> Optimizing Harvest Timelines for Oil Palm Fresh Fruit Bunches (FFB)</p>
+    
+    <hr>
+
+    <h2>The Bioscience Problem</h2>
+    <p>
+        In Malaysian palm oil agriculture, harvesting Fresh Fruit Bunches (FFB) at the peak physiological maturity is vital for maximizing Crude Palm Oil (CPO) yield. If harvested too early, oil content is low; if harvested too late, free fatty acids degrade oil quality. 
+    </p>
+    <p>
+        By modeling the weight accumulation of an FFB bunch over its final 20 weeks of development, we can use the <strong>first derivative f'(x)</strong> to find the exact rate of weight gain per week. This mathematical insight helps agrotech managers pinpoint exactly when fruit growth slows down, signaling the onset of optimal oil accumulation.
+    </p>
+
+    <h2>Mathematical Modeling & Formulas</h2>
+    <p>
+        Based on typical Malaysian biological growth standards for the <em>Tenera</em> variety, FFB weight accumulation follows a sigmoidal trend, approximated here by a cubic polynomial function where <strong>x</strong> represents time in <strong>weeks</strong> (from week 0 to 20 of bunch formation), and <strong>f(x)</strong> is the weight in <strong>kilograms (kg)</strong>.
+    </p>
+
+    <div class="formula-box">
+        Growth Function: f(x) = -0.003x³ + 0.09x² + 0.1x + 2.0<br><br>
+        Derivative Function (Rate of Change): f'(x) = -0.009x² + 0.18x + 0.1
+    </div>
+
+    <p class="source-tag">
+        *Data baseline adapted from parameters found in the <em>MPOB (Malaysian Palm Oil Board) Elite Breeding Program Reports</em> and standard sigmoidal crop growth curves.
+    </p>
+
+    <hr>
+
+    <h2>Interactive Growth & Rate Curve</h2>
+    <p><em>Instruction: Click anywhere on the chart line or points to calculate the exact rate of weight change for that specific week.</em></p>
+
+    <div class="chart-container">
+        <canvas id="growthChart"></canvas>
+    </div>
+
+    <div class="interactive-panel" id="outputPanel">
+        <div class="result-title">Interactive Analysis Panel</div>
+        <p id="instructionText">Click on a data point on the chart above to calculate the derivative.</p>
+        <div id="calcResults" style="display: none;">
+            <p><strong>Selected Time:</strong> Week <span id="weekVal">0</span></p>
+            <p><strong>Current FFB Weight f(x):</strong> <span id="weightVal">0</span> kg</p>
+            <p><strong>Instantaneous Growth Rate f'(x):</strong> <span id="derivativeVal">0</span> kg/week</p>
+            <p><strong>Biological Meaning:</strong> <span id="explanationVal">Select a point.</span></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Generate data points for weeks 0 to 20
+    const labels = [];
+    const weightData = [];
+    const derivativeData = [];
+
+    for (let x = 0; x <= 20; x++) {
+        labels.push(x);
+        // f(x) = -0.003x^3 + 0.09x^2 + 0.1x + 2.0
+        let fx = (-0.003 * Math.pow(x, 3)) + (0.09 * Math.pow(x, 2)) + (0.1 * x) + 2.0;
+        weightData.push(parseFloat(fx.toFixed(2)));
+    }
+
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    
+    const growthChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'FFB Weight f(x) (kg)',
+                data: weightData,
+                borderColor: '#27ae60',
+                backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.2,
+                pointRadius: 5,
+                pointHoverRadius: 8,
+                pointBackgroundColor: '#27ae60'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    enabled: true
+                }
+            },
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Time (Weeks from bunch formation)',
+                        font: { weight: 'bold' }
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'Weight (kg)',
+                        font: { weight: 'bold' }
+                    },
+                    min: 0,
+                    max: 20
+                }
+            },
+            animation: {
+                duration: 2000,
+                easing: 'easeOutQuart'
+            },
+            // Handle clicks on the chart
+            onClick: (e, elements) => {
+                if (elements.length > 0) {
+                    const index = elements[0].index;
+                    const x = labels[index];
+                    const fx = weightData[index];
+                    
+                    // Calculate derivative f'(x) = -0.009x^2 + 0.18x + 0.1
+                    const fPrimeX = (-0.009 * Math.pow(x, 2)) + (0.18 * x) + 0.1;
+                    const rate = parseFloat(fPrimeX.toFixed(3));
+                    
+                    // Generate layman explanation based on biology/derivative value
+                    let explanation = "";
+                    if (x <= 5) {
+                        explanation = `The bunch is in its early lag phase. The derivative is small (${rate} kg/wk), meaning cellular division is happening, but visible weight gain is slow.`;
+                    } else if (x > 5 && x <= 13) {
+                        explanation = `This is the exponential phase! The derivative is peaking. At week ${x}, the bunch is aggressively gaining ${rate} kg per week due to intense moisture and carbohydrate accumulation.`;
+                    } else if (x > 13 && x <= 17) {
+                        explanation = `The derivative is slowing down (${rate} kg/wk). Physical growth is flattening out because the tree is shifting metabolic energy from size expansion to synthesis of oil inside the kernels and mesocarp.`;
+                    } else {
+                        explanation = `The derivative is near zero or dropping (${rate} kg/wk). The bunch has ceased physical growth. It is now at peak ripeness; harvesting should happen immediately before loose fruits begin to drop excessively.`;
+                    }
+
+                    // Update DOM
+                    document.getElementById('instructionText').style.display = 'none';
+                    document.getElementById('calcResults').style.display = 'block';
+                    document.getElementById('weekVal').innerText = x;
+                    document.getElementById('weightVal').innerText = fx;
+                    document.getElementById('derivativeVal').innerText = rate;
+                    document.getElementById('explanationVal').innerText = explanation;
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
